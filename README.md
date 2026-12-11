@@ -1,6 +1,6 @@
 # Celestial_Bodies_Database
 
-This project is part of the freeCodeCamp curriculum, built to practice SQL queries with PostgreSQL. The columns and the data were suggested by Claude. Values such as distances, diameters and orbital periods are rounded and approximate.
+This project is part of the freeCodeCamp curriculum, built to practice SQL queries with PostgreSQL. Values such as distances, diameters and orbital periods are rounded and approximate.
 
 ## Tables
 
