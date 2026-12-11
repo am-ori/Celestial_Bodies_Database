@@ -1,0 +1,120 @@
+-- Celestial bodies database (PostgreSQL)
+-- Distances, sizes and periods are rounded, commonly cited values.
+
+CREATE TABLE galaxy (
+  galaxy_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  galaxy_type VARCHAR(30) NOT NULL,
+  distance_from_earth_mly NUMERIC(8,3),
+  diameter_light_years INT,
+  is_spiral BOOLEAN NOT NULL,
+  is_in_local_group BOOLEAN NOT NULL,
+  description TEXT
+);
+
+CREATE TABLE star (
+  star_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  galaxy_id INT NOT NULL REFERENCES galaxy(galaxy_id),
+  spectral_type VARCHAR(10) NOT NULL,
+  distance_from_earth_ly NUMERIC(10,5),
+  temperature_k INT,
+  is_visible_to_naked_eye BOOLEAN NOT NULL,
+  has_confirmed_planets BOOLEAN NOT NULL,
+  description TEXT
+);
+
+CREATE TABLE planet (
+  planet_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  star_id INT NOT NULL REFERENCES star(star_id),
+  planet_type VARCHAR(30) NOT NULL,
+  orbital_period_days NUMERIC(10,2),
+  has_rings BOOLEAN NOT NULL,
+  has_known_life BOOLEAN NOT NULL,
+  description TEXT
+);
+
+CREATE TABLE moon (
+  moon_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  planet_id INT NOT NULL REFERENCES planet(planet_id),
+  diameter_km INT NOT NULL,
+  discovery_year INT,
+  is_largest_moon_of_planet BOOLEAN NOT NULL,
+  description TEXT
+);
+
+CREATE TABLE dwarf_planet (
+  dwarf_planet_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  star_id INT NOT NULL REFERENCES star(star_id),
+  discovery_year INT NOT NULL,
+  has_moons BOOLEAN NOT NULL,
+  description TEXT
+);
+
+INSERT INTO galaxy (name, galaxy_type, distance_from_earth_mly, diameter_light_years, is_spiral, is_in_local_group, description) VALUES
+('Milky Way', 'Barred spiral', 0, 100000, TRUE, TRUE, 'The galaxy that contains our Solar System'),
+('Andromeda', 'Spiral', 2.5, 220000, TRUE, TRUE, 'The nearest large galaxy to the Milky Way'),
+('Triangulum', 'Spiral', 2.7, 60000, TRUE, TRUE, 'The third largest galaxy in the Local Group'),
+('Large Magellanic Cloud', 'Irregular', 0.160, 14000, FALSE, TRUE, 'A satellite galaxy of the Milky Way'),
+('Small Magellanic Cloud', 'Irregular', 0.200, 7000, FALSE, TRUE, 'A dwarf satellite galaxy of the Milky Way'),
+('Whirlpool', 'Spiral', 23, 76000, TRUE, FALSE, 'A spiral galaxy interacting with a smaller companion galaxy'),
+('Sombrero', 'Spiral', 29, 50000, TRUE, FALSE, 'A galaxy with a bright core and a prominent dust lane');
+
+INSERT INTO star (name, galaxy_id, spectral_type, distance_from_earth_ly, temperature_k, is_visible_to_naked_eye, has_confirmed_planets, description) VALUES
+('Sun', 1, 'G2V', 0.00002, 5772, TRUE, TRUE, 'The star at the center of our Solar System'),
+('Proxima Centauri', 1, 'M5.5Ve', 4.24, 3042, FALSE, TRUE, 'The closest known star to the Sun'),
+('Alpha Centauri A', 1, 'G2V', 4.37, 5790, TRUE, FALSE, 'A Sun-like star in the closest star system to the Sun'),
+('Sirius', 1, 'A1V', 8.60, 9940, TRUE, FALSE, 'The brightest star in the night sky'),
+('Vega', 1, 'A0V', 25.00, 9602, TRUE, FALSE, 'The brightest star in the constellation Lyra'),
+('Betelgeuse', 1, 'M1-2Ia', 550.00, 3600, TRUE, FALSE, 'A red supergiant in the constellation Orion'),
+('Rigel', 1, 'B8Ia', 860.00, 12100, TRUE, FALSE, 'A blue supergiant in the constellation Orion'),
+('Polaris', 1, 'F7Ib', 433.00, 6015, TRUE, FALSE, 'The North Star, which sits almost above Earth''s north pole'),
+('TRAPPIST-1', 1, 'M8V', 40.70, 2566, FALSE, TRUE, 'A small red dwarf with seven known Earth-sized planets');
+
+INSERT INTO planet (name, star_id, planet_type, orbital_period_days, has_rings, has_known_life, description) VALUES
+('Mercury', 1, 'Terrestrial', 87.97, FALSE, FALSE, 'The smallest planet and the closest to the Sun'),
+('Venus', 1, 'Terrestrial', 224.70, FALSE, FALSE, 'The hottest planet, with a thick carbon dioxide atmosphere'),
+('Earth', 1, 'Terrestrial', 365.26, FALSE, TRUE, 'The only planet known to have life'),
+('Mars', 1, 'Terrestrial', 686.98, FALSE, FALSE, 'The red planet'),
+('Jupiter', 1, 'Gas giant', 4332.59, TRUE, FALSE, 'The largest planet in the Solar System'),
+('Saturn', 1, 'Gas giant', 10759.22, TRUE, FALSE, 'Famous for its large and bright ring system'),
+('Uranus', 1, 'Ice giant', 30688.50, TRUE, FALSE, 'An ice giant that rotates on its side'),
+('Neptune', 1, 'Ice giant', 60182.00, TRUE, FALSE, 'The farthest known planet from the Sun'),
+('Proxima b', 2, 'Terrestrial', 11.19, FALSE, FALSE, 'A planet in the habitable zone of Proxima Centauri'),
+('TRAPPIST-1b', 9, 'Terrestrial', 1.51, FALSE, FALSE, 'The innermost known planet of TRAPPIST-1'),
+('TRAPPIST-1c', 9, 'Terrestrial', 2.42, FALSE, FALSE, 'The second planet of TRAPPIST-1'),
+('TRAPPIST-1d', 9, 'Terrestrial', 4.05, FALSE, FALSE, 'The third planet of TRAPPIST-1'),
+('TRAPPIST-1e', 9, 'Terrestrial', 6.10, FALSE, FALSE, 'A rocky planet in the habitable zone of TRAPPIST-1');
+
+INSERT INTO moon (name, planet_id, diameter_km, discovery_year, is_largest_moon_of_planet, description) VALUES
+('Moon', 3, 3475, NULL, TRUE, 'Earth''s only natural satellite'),
+('Phobos', 4, 22, 1877, TRUE, 'The larger and closer of the two moons of Mars'),
+('Deimos', 4, 12, 1877, FALSE, 'The smaller and more distant moon of Mars'),
+('Io', 5, 3643, 1610, FALSE, 'The most volcanically active body in the Solar System'),
+('Europa', 5, 3122, 1610, FALSE, 'An icy moon thought to hide a subsurface ocean'),
+('Ganymede', 5, 5268, 1610, TRUE, 'The largest moon in the Solar System'),
+('Callisto', 5, 4821, 1610, FALSE, 'A heavily cratered moon of Jupiter'),
+('Titan', 6, 5150, 1655, TRUE, 'The only moon with a thick atmosphere'),
+('Enceladus', 6, 504, 1789, FALSE, 'An icy moon that sprays water vapor into space'),
+('Mimas', 6, 396, 1789, FALSE, 'A small moon with one very large crater'),
+('Rhea', 6, 1527, 1672, FALSE, 'The second largest moon of Saturn'),
+('Iapetus', 6, 1469, 1671, FALSE, 'A moon with one dark side and one bright side'),
+('Dione', 6, 1123, 1684, FALSE, 'An icy moon of Saturn'),
+('Tethys', 6, 1062, 1684, FALSE, 'An icy moon of Saturn made mostly of water ice'),
+('Titania', 7, 1578, 1787, TRUE, 'The largest moon of Uranus'),
+('Oberon', 7, 1523, 1787, FALSE, 'The second largest moon of Uranus'),
+('Umbriel', 7, 1169, 1851, FALSE, 'A dark, heavily cratered moon of Uranus'),
+('Ariel', 7, 1158, 1851, FALSE, 'A bright moon of Uranus with many canyons'),
+('Miranda', 7, 472, 1948, FALSE, 'A small moon of Uranus with a varied landscape'),
+('Triton', 8, 2707, 1846, TRUE, 'The largest moon of Neptune, which orbits backwards'),
+('Proteus', 8, 420, 1989, FALSE, 'The second largest moon of Neptune');
+
+INSERT INTO dwarf_planet (name, star_id, discovery_year, has_moons, description) VALUES
+('Ceres', 1, 1801, FALSE, 'The largest object in the asteroid belt'),
+('Pluto', 1, 1930, TRUE, 'The best-known dwarf planet, in the Kuiper belt'),
+('Haumea', 1, 2004, TRUE, 'An egg-shaped dwarf planet that spins very fast'),
+('Makemake', 1, 2005, TRUE, 'A dwarf planet in the Kuiper belt'),
+('Eris', 1, 2005, TRUE, 'The most massive known dwarf planet');
